@@ -10,3 +10,6 @@
     ./build/ruta_repostaje
 
 Los puntos pendientes están marcados con `TODO(faseN)`:  grep -rn "TODO" src tests
+
+## Email
+    se debe debe de configurar el email dentro de  ~/.config/RutaRepostaje/RutaRepostaje.conf

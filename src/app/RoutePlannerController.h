@@ -8,7 +8,8 @@ class RoutePlannerController : public QObject {
     Q_OBJECT
 public:
     RoutePlannerController(IGeocoder& geocoder, IRouteProvider& router,
-                           IStationRepository& repository, IRefuelStrategy& strategy);
+                           IStationRepository& repository, IRefuelStrategy& strategy,
+                           double maxOffsetKm);
     void planTrip(const QString& origin, const QString& destination, const Vehicle& vehicle);
 signals:
     void routeReady(const Route& route);
@@ -20,4 +21,5 @@ private:
     IStationRepository& repository_;
     IRefuelStrategy& strategy_;
     StationFilter filter_;
+    double maxOffsetKm_;
 };
