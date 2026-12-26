@@ -4,7 +4,6 @@
 
 class MapView;
 class QComboBox;
-class QDoubleSpinBox;
 class QLineEdit;
 class QPushButton;
 class QTableWidget;
@@ -15,15 +14,14 @@ public:
     explicit MainWindow(RoutePlannerController& controller);
 private:
     void onPlanClicked();
-    Vehicle readVehicle() const;
     void showPlan(const std::vector<RouteStation>& stations, const RefuelPlan& plan);
     void showError(const QString& message);
 
     RoutePlannerController& controller_;
     QLineEdit *origin_, *destination_;
     QComboBox* fuel_;
-    QDoubleSpinBox *consumption_, *current_;
     QPushButton* button_;
     QTableWidget* stops_;
     MapView* map_;
+    RefuelPlan plan_;
 };

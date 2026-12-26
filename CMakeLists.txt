@@ -10,7 +10,7 @@ find_package(Qt6 REQUIRED COMPONENTS Core Network Widgets WebEngineWidgets Test)
 add_library(core STATIC
   src/domain/Geo.cpp
   src/domain/StationFilter.cpp
-  src/domain/GreedyRefuelStrategy.cpp
+  src/domain/BestPerStretchStrategy.cpp
   src/services/HttpClient.cpp
   src/services/FileCache.cpp
   src/services/NominatimGeocoder.cpp

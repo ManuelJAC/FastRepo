@@ -27,12 +27,20 @@ void MapView::drawStations(const std::vector<RouteStation>& stations, const Refu
     QJsonArray list;
     for (const auto& s : stations) {
         bool isStop = false;
-        for (const auto& stop : plan.stops) isStop = isStop || stop.where.station.id == s.station.id;
+        for (const auto& stop : plan.stops) isStop = isStop || stop.station.id == s.station.id;
+        const bool isBest = isStop && plan.stops[plan.best].station.id == s.station.id;
         list.append(QJsonObject{{"lat", s.station.position.lat}, {"lon", s.station.position.lon},
                                 {"text", s.station.brand + " " + QString::number(s.price, 'f', 3) + " €/l"},
-                                {"stop", isStop}});
+                                {"stop", isStop}, {"best", isBest}});
     }
     page()->runJavaScript(toJs("drawStations", list));
+}
+
+void MapView::focusStation(double lat, double lon) {
+    page()->runJavaScript(
+        QString("focusStation(%1, %2);")
+            .arg(lat, 0, 'f', 10)
+            .arg(lon, 0, 'f', 10));
 }
 
 void MapView::clear() { page()->runJavaScript("clearMap();"); }

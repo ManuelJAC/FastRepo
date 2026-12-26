@@ -21,12 +21,6 @@ struct GasStation {
     }
 };
 
-struct Vehicle {
-    FuelType fuel = FuelType::DieselA;
-    double litresPer100km = 5.5, currentLitres = 15;
-    double litresFor(double km) const { return km * litresPer100km / 100.0; }
-};
-
 struct Route {
     std::vector<GeoPoint> points;
     double distanceKm = 0, durationMin = 0;
@@ -37,14 +31,7 @@ struct RouteStation {
     double routeKm = 0, offsetKm = 0, price = 0;
 };
 
-struct RefuelStop {
-    RouteStation where;
-    double litres = 0, cost = 0;
-};
-
 struct RefuelPlan {
-    bool feasible = false;
-    std::vector<RefuelStop> stops;
-    double totalCost = 0;
-    QString message;
+    std::vector<RouteStation> stops; // gasolineras recomendadas, por kilómetro
+    size_t best = 0;                 // índice en stops de la mejor de toda la ruta
 };

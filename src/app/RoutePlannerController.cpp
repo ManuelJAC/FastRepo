@@ -2,12 +2,12 @@
 #include <QTimer>
 
 RoutePlannerController::RoutePlannerController(IGeocoder& geocoder, IRouteProvider& router,
-        IStationRepository& repository, IRefuelStrategy& strategy, double maxOffsetKm)
+        IStationRepository& repository, const IRefuelStrategy& strategy, double maxOffsetKm)
     : geocoder_(geocoder), router_(router), repository_(repository), strategy_(strategy),
       maxOffsetKm_(maxOffsetKm) {}
 
 void RoutePlannerController::planTrip(const QString& origin, const QString& destination,
-                                      const Vehicle& vehicle) {
+                                      FuelType fuel) {
     const Fail fail = [this](QString message) { emit failed(message); };
     geocoder_.geocode(origin, [=](GeoPoint from) {
         // Nominatim: máximo 1 petición por segundo
@@ -16,8 +16,8 @@ void RoutePlannerController::planTrip(const QString& origin, const QString& dest
                 router_.route(from, to, [=](Route route) {
                     emit routeReady(route);
                     repository_.stations([=](std::vector<GasStation> all) {
-                        const auto near = filter_.alongRoute(all, route, vehicle.fuel, maxOffsetKm_);
-                        emit planReady(near, strategy_.plan(near, route.distanceKm, vehicle));
+                        const auto near = filter_.alongRoute(all, route, fuel, maxOffsetKm_);
+                        emit planReady(near, strategy_.plan(near, route.distanceKm));
                     }, fail);
                 }, fail);
             }, fail);

@@ -1,5 +1,5 @@
 #include "app/RoutePlannerController.h"
-#include "domain/GreedyRefuelStrategy.h"
+#include "domain/BestPerStretchStrategy.h"
 #include "services/MineturStationRepository.h"
 #include "services/NominatimGeocoder.h"
 #include "services/OsrmRouteProvider.h"
@@ -24,7 +24,7 @@ int main(int argc, char* argv[]) {
     OsrmRouteProvider router(http, config.value("api/osrm_url").toString());
     MineturStationRepository repository(http, cache, config.value("api/fuel_url").toString(),
                                         config.value("route/cache_minutes", 30).toInt());
-    GreedyRefuelStrategy strategy;
+    const BestPerStretchStrategy strategy(config.value("route/stretch_km", 40).toDouble());
     RoutePlannerController controller(geocoder, router, repository, strategy,
                                       config.value("route/max_offset_km", 2.0).toDouble());
 
