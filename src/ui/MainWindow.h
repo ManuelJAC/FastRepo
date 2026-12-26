@@ -7,6 +7,7 @@ class QComboBox;
 class QDoubleSpinBox;
 class QLineEdit;
 class QPushButton;
+class QTableWidget;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -21,7 +22,8 @@ private:
     RoutePlannerController& controller_;
     QLineEdit *origin_, *destination_;
     QComboBox* fuel_;
-    QDoubleSpinBox *tank_, *consumption_, *current_, *reserve_;
+    QDoubleSpinBox *consumption_, *current_;
     QPushButton* button_;
+    QTableWidget* stops_;
     MapView* map_;
 };

@@ -3,8 +3,9 @@
 
 class OsrmRouteProvider : public IRouteProvider {
 public:
-    explicit OsrmRouteProvider(HttpClient& http) : http_(http) {}
+    OsrmRouteProvider(HttpClient& http, const QString& baseUrl) : http_(http), baseUrl_(baseUrl) {}
     void route(GeoPoint from, GeoPoint to, Ok<Route> ok, Fail fail) override;
 private:
     HttpClient& http_;
+    QString baseUrl_;
 };

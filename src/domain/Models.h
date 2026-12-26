@@ -3,22 +3,27 @@
 #include <optional>
 #include <vector>
 
-enum class FuelType { DieselA, Gasoline95 };
+enum class FuelType { DieselA, Gasoline95, Gasoline98 };
 
 struct GeoPoint { double lat = 0, lon = 0; };
 
 struct GasStation {
     QString id, brand, address;
     GeoPoint position;
-    std::optional<double> dieselA, gasoline95;
+    std::optional<double> dieselA, gasoline95, gasoline98;
     std::optional<double> priceFor(FuelType f) const {
-        return f == FuelType::DieselA ? dieselA : gasoline95;
+        switch (f) {
+            case FuelType::DieselA: return dieselA;
+            case FuelType::Gasoline95: return gasoline95;
+            case FuelType::Gasoline98: return gasoline98;
+        }
+        return std::nullopt;
     }
 };
 
 struct Vehicle {
     FuelType fuel = FuelType::DieselA;
-    double tankLitres = 50, litresPer100km = 5.5, currentLitres = 15, reserveLitres = 5;
+    double litresPer100km = 5.5, currentLitres = 15;
     double litresFor(double km) const { return km * litresPer100km / 100.0; }
 };
 

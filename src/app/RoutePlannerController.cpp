@@ -2,8 +2,9 @@
 #include <QTimer>
 
 RoutePlannerController::RoutePlannerController(IGeocoder& geocoder, IRouteProvider& router,
-        IStationRepository& repository, IRefuelStrategy& strategy)
-    : geocoder_(geocoder), router_(router), repository_(repository), strategy_(strategy) {}
+        IStationRepository& repository, IRefuelStrategy& strategy, double maxOffsetKm)
+    : geocoder_(geocoder), router_(router), repository_(repository), strategy_(strategy),
+      maxOffsetKm_(maxOffsetKm) {}
 
 void RoutePlannerController::planTrip(const QString& origin, const QString& destination,
                                       const Vehicle& vehicle) {
@@ -15,8 +16,7 @@ void RoutePlannerController::planTrip(const QString& origin, const QString& dest
                 router_.route(from, to, [=](Route route) {
                     emit routeReady(route);
                     repository_.stations([=](std::vector<GasStation> all) {
-                        // TODO(fase4): leer max_offset_km de la configuración
-                        const auto near = filter_.alongRoute(all, route, vehicle.fuel, 2.0);
+                        const auto near = filter_.alongRoute(all, route, vehicle.fuel, maxOffsetKm_);
                         emit planReady(near, strategy_.plan(near, route.distanceKm, vehicle));
                     }, fail);
                 }, fail);
