@@ -1,0 +1,6 @@
+foreach(name test_geo test_optimizer test_parser)
+  add_executable(${name} ${name}.cpp)
+  target_link_libraries(${name} PRIVATE core Qt6::Test)
+  target_compile_definitions(${name} PRIVATE TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
+  add_test(NAME ${name} COMMAND ${name})
+endforeach()

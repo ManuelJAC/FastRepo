@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>html,body,#map{height:100%;margin:0}</style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+const map = L.map('map').setView([36.9, -6.1], 9);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+
+function clearMap() { layer.clearLayers(); }
+function drawRoute(points) {            // [[lat, lon], ...]
+  const line = L.polyline(points).addTo(layer);
+  map.fitBounds(line.getBounds());
+}
+function drawStations(list) {           // [{lat, lon, text, stop}]
+  for (const s of list) {
+    const label = document.createElement('span');
+    label.textContent = s.text;
+    L.circleMarker([s.lat, s.lon], {radius: s.stop ? 10 : 5, color: s.stop ? 'red' : 'gray'})
+      .bindPopup(label).addTo(layer);
+  }
+}
+</script>
+</body>
+</html>
