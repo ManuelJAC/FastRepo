@@ -36,6 +36,8 @@ std::vector<GasStation> MineturStationRepository::parse(const QByteArray& json) 
         if (!lat || !lon) continue;
         GasStation s;
         s.id = o[u"IDEESS"].toString();
+        s.horario = o[u"Horario"].toString();
+        parseDate(s);
         s.brand = o[u"Rótulo"].toString();
         s.address = o[u"Dirección"].toString();
         const QString town = o[u"Municipio"].toString();
@@ -55,3 +57,18 @@ std::optional<double> MineturStationRepository::parseDecimal(const QString& text
     if (!valid) return std::nullopt;
     return value;
 }
+
+void MineturStationRepository::parseDate(GasStation& station) {
+    if (station.horario.isEmpty()) return;
+    else{
+        //"L-D: 07:00-22:00"
+        qsizetype pos = station.horario.indexOf(":");
+        if (pos == -1) return;
+        else {
+            station.day = station.horario.left(pos);
+            station.time = station.horario.mid(pos + 1).trimmed();
+        }
+        
+    }
+}
+

@@ -7,6 +7,7 @@ public:
         : http_(http), cache_(cache), url_(url), cacheMinutes_(cacheMinutes) {}
     static std::vector<GasStation> parse(const QByteArray& json);
     static std::optional<double> parseDecimal(const QString& text);
+    static void parseDate(GasStation& station);
     void stations(Ok<std::vector<GasStation>> ok, Fail fail) override;
 private:
     HttpClient& http_;

@@ -2,13 +2,15 @@
 #include <QString>
 #include <optional>
 #include <vector>
+#include <QDateTime>
 
 enum class FuelType { DieselA, Gasoline95, Gasoline98 };
 
 struct GeoPoint { double lat = 0, lon = 0; };
 
 struct GasStation {
-    QString id, brand, address;
+    QString id, brand, address, horario;
+    QString day, time;
     GeoPoint position;
     std::optional<double> dieselA, gasoline95, gasoline98;
     std::optional<double> priceFor(FuelType f) const {
@@ -19,6 +21,8 @@ struct GasStation {
         }
         return std::nullopt;
     }
+    // false si está cerrada o si el horario falta o no se entiende
+    bool isOpen(const QDateTime& now = QDateTime::currentDateTime()) const;
 };
 
 struct Route {

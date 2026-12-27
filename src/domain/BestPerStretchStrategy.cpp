@@ -18,6 +18,8 @@ RefuelPlan BestPerStretchStrategy::plan(const std::vector<RouteStation>& station
     const int count = std::max(1, int(std::lround(routeKm / stretchKm_)));
     std::vector<const RouteStation*> best(count, nullptr);
     for (const auto& s : stations) {
+        if (!s.station.isOpen()) continue;
+
         const int i = std::clamp(int(s.routeKm / routeKm * count), 0, count - 1);
         if (!best[i] || effectivePrice(s) < effectivePrice(*best[i])) best[i] = &s;
     }

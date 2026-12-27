@@ -17,7 +17,8 @@ void RoutePlannerController::planTrip(const QString& origin, const QString& dest
                     emit routeReady(route);
                     repository_.stations([=](std::vector<GasStation> all) {
                         const auto near = filter_.alongRoute(all, route, fuel, maxOffsetKm_);
-                        emit planReady(near, strategy_.plan(near, route.distanceKm));
+                        const auto plan = strategy_.plan(near, route.distanceKm);
+                        emit planReady(filter_.upToStopsPrice(near, plan), plan);
                     }, fail);
                 }, fail);
             }, fail);

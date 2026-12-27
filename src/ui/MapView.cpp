@@ -30,8 +30,8 @@ void MapView::drawStations(const std::vector<RouteStation>& stations, const Refu
         for (const auto& stop : plan.stops) isStop = isStop || stop.station.id == s.station.id;
         const bool isBest = isStop && plan.stops[plan.best].station.id == s.station.id;
         list.append(QJsonObject{{"lat", s.station.position.lat}, {"lon", s.station.position.lon},
-                                {"text", s.station.brand + " " + QString::number(s.price, 'f', 3) + " €/l"},
-                                {"stop", isStop}, {"best", isBest}});
+                                {"text", s.station.brand + " " + QString::number(s.price, 'f', 3) + " €/l - Horario: " + s.station.horario},
+                                {"stop", isStop}, {"best", isBest}, {"open", s.station.isOpen()}});
     }
     page()->runJavaScript(toJs("drawStations", list));
 }

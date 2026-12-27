@@ -7,6 +7,9 @@
 <style>
   html, body, #map { height: 100%; margin: 0; }
   .fuel-marker { background: none; border: none; }
+  .station-status { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 10px; color: white; font-size: 12px; font-weight: bold; }
+  .station-open { background: #22a06b; }
+  .station-closed { background: #c0392b; }
 </style>
 </head>
 <body>
@@ -57,12 +60,21 @@ function drawStations(list) {
     const label = document.createElement('span');
     label.textContent = s.text;
 
+    const status = document.createElement('span');
+    status.textContent = s.open ? 'Abierta' : 'Cerrada';
+    status.className = s.open
+      ? 'station-status station-open'
+      : 'station-status station-closed';
+
+    const popup = document.createElement('div');
+    popup.append(label, status);
+
     const color = s.best ? 'blue' : s.stop ? 'green' : 'gray';
 
     const marker = L.marker([s.lat, s.lon], {
       icon: fuelIcon(color),
       zIndexOffset: s.best || s.stop ? 1000 : 0   // paradas por encima del resto
-    }).bindPopup(label).addTo(layer);
+    }).bindPopup(popup).addTo(layer);
 
     markers.set(`${s.lat},${s.lon}`, marker);
   }
