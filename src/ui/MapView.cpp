@@ -11,6 +11,7 @@ static QString toJs(const QString& function, const QJsonArray& data) {
 }
 
 MapView::MapView(QWidget* parent) : QWebEngineView(parent) {
+    page()->setBackgroundColor(QColor("#12141a")); // evita el destello blanco al cargar
     QFile file(":/map.html");
     if (file.open(QIODevice::ReadOnly))
         // La URL base da un origen web a la página (los mapas de OSM exigen Referer)

@@ -3,7 +3,7 @@
 #include <QMainWindow>
 
 class MapView;
-class QComboBox;
+class QButtonGroup;
 class QLineEdit;
 class QPushButton;
 class QTableWidget;
@@ -19,7 +19,7 @@ private:
 
     RoutePlannerController& controller_;
     QLineEdit *origin_, *destination_;
-    QComboBox* fuel_;
+    QButtonGroup* fuel_;
     QPushButton* button_;
     QTableWidget* stops_;
     MapView* map_;

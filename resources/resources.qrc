@@ -1,6 +1,7 @@
 <RCC>
   <qresource prefix="/">
     <file>map.html</file>
+    <file>dark.qss</file>
     <file alias="app.ini">../config/app.ini</file>
   </qresource>
 </RCC>
