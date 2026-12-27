@@ -2,13 +2,15 @@
 #include <QString>
 #include <optional>
 #include <vector>
+#include <QDateTime>
 
 enum class FuelType { DieselA, Gasoline95, Gasoline98 };
 
 struct GeoPoint { double lat = 0, lon = 0; };
 
 struct GasStation {
-    QString id, brand, address;
+    QString id, brand, address, horario;
+    QString day, time;
     GeoPoint position;
     std::optional<double> dieselA, gasoline95, gasoline98;
     std::optional<double> priceFor(FuelType f) const {
@@ -19,12 +21,8 @@ struct GasStation {
         }
         return std::nullopt;
     }
-};
-
-struct Vehicle {
-    FuelType fuel = FuelType::DieselA;
-    double litresPer100km = 5.5, currentLitres = 15;
-    double litresFor(double km) const { return km * litresPer100km / 100.0; }
+    // false si está cerrada o si el horario falta o no se entiende
+    bool isOpen(const QDateTime& now = QDateTime::currentDateTime()) const;
 };
 
 struct Route {
@@ -37,14 +35,7 @@ struct RouteStation {
     double routeKm = 0, offsetKm = 0, price = 0;
 };
 
-struct RefuelStop {
-    RouteStation where;
-    double litres = 0, cost = 0;
-};
-
 struct RefuelPlan {
-    bool feasible = false;
-    std::vector<RefuelStop> stops;
-    double totalCost = 0;
-    QString message;
+    std::vector<RouteStation> stops; // gasolineras recomendadas, por kilómetro
+    size_t best = 0;                 // índice en stops de la mejor de toda la ruta
 };

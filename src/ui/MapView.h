@@ -9,4 +9,5 @@ public:
     void drawRoute(const Route& route);
     void drawStations(const std::vector<RouteStation>& stations, const RefuelPlan& plan);
     void clear();
+    void focusStation(double lat, double lon);
 };

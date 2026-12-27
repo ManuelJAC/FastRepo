@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<style>html,body,#map{height:100%;margin:0}</style>
+<style>
+  html, body, #map { height: 100%; margin: 0; }
+  .fuel-marker { background: none; border: none; }
+  .station-status { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 10px; color: white; font-size: 12px; font-weight: bold; }
+  .station-open { background: #22a06b; }
+  .station-closed { background: #c0392b; }
+</style>
 </head>
 <body>
 <div id="map"></div>
@@ -13,18 +19,73 @@ const map = L.map('map').setView([36.9, -6.1], 9);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   {maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
 const layer = L.layerGroup().addTo(map);
+const markers = new Map();
 
-function clearMap() { layer.clearLayers(); }
+function clearMap() { 
+  layer.clearLayers();
+  markers.clear(); 
+}
+
 function drawRoute(points) {            // [[lat, lon], ...]
   const line = L.polyline(points).addTo(layer);
   map.fitBounds(line.getBounds());
 }
-function drawStations(list) {           // [{lat, lon, text, stop}]
+
+function fuelIcon(color) {
+  // Pin relleno con un surtidor blanco; la ventana deja ver el color del pin.
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="42" height="54" viewBox="0 0 42 54">
+      <path d="M21 1C10 1 1 9.8 1 20.8C1 33 12 42 21 53C30 42 41 33 41 20.8C41 9.8 32 1 21 1z"
+            fill="${color}" stroke="#ffffff" stroke-width="1.5"/>
+      <rect x="9" y="8" width="15" height="25" fill="#ffffff"/>
+      <rect x="11" y="10" width="11" height="9" fill="${color}"/>
+      <path d="M24 17h1.5c1.8 0 2.5 1 2.2 2.8l-1.2 6c-.5 3 .8 4.7 3 4.7s3.6-1.8 3.2-4.3l-1.4-7.4L30 13.5l4-2.5"
+            fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M30.3 13.8l2.2-1.2 2.3 6.2-2.8.8z" fill="#ffffff"/>
+    </svg>`;
+
+  return L.divIcon({
+    className: 'fuel-marker',
+    html: svg,
+    iconSize: [42, 54],
+    iconAnchor: [21, 53],   // la punta del pin cae sobre la gasolinera
+    popupAnchor: [0, -50]
+  });
+}
+
+function drawStations(list) {
+  markers.clear();
+
   for (const s of list) {
     const label = document.createElement('span');
     label.textContent = s.text;
-    L.circleMarker([s.lat, s.lon], {radius: s.stop ? 10 : 5, color: s.stop ? 'red' : 'gray'})
-      .bindPopup(label).addTo(layer);
+
+    const status = document.createElement('span');
+    status.textContent = s.open ? 'Abierta' : 'Cerrada';
+    status.className = s.open
+      ? 'station-status station-open'
+      : 'station-status station-closed';
+
+    const popup = document.createElement('div');
+    popup.append(label, status);
+
+    const color = s.best ? 'blue' : s.stop ? 'green' : 'gray';
+
+    const marker = L.marker([s.lat, s.lon], {
+      icon: fuelIcon(color),
+      zIndexOffset: s.best || s.stop ? 1000 : 0   // paradas por encima del resto
+    }).bindPopup(popup).addTo(layer);
+
+    markers.set(`${s.lat},${s.lon}`, marker);
+  }
+}
+
+function focusStation(lat, lon) {
+  const marker = markers.get(`${lat},${lon}`);
+
+  if (marker) {
+    map.setView([lat, lon], 14);
+    marker.openPopup();
   }
 }
 </script>

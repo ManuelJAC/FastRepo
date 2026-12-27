@@ -1,4 +1,5 @@
-#include "domain/GreedyRefuelStrategy.h"
+#include "domain/BestPerStretchStrategy.h"
+#include "domain/StationFilter.h"
 #include <QtTest>
 
 static RouteStation at(const char* id, double km, double price, double offsetKm = 0) {
@@ -7,38 +8,59 @@ static RouteStation at(const char* id, double km, double price, double offsetKm 
     s.routeKm = km;
     s.offsetKm = offsetKm;
     s.price = price;
+    s.station.horario = "L-D: 24H";
     return s;
 }
-// 10 l/100 km y 10 litros: autonomía de 100 km
-static const Vehicle car{FuelType::DieselA, 10, 10};
+static QStringList ids(const RefuelPlan& plan) {
+    QStringList result;
+    for (const auto& s : plan.stops) result << s.station.id;
+    return result;
+}
 
 class TestOptimizer : public QObject {
     Q_OBJECT
 private slots:
-    void noStopNeeded() {
-        const auto plan = GreedyRefuelStrategy().plan({at("a", 50, 1.0)}, 90, car);
-        QVERIFY(plan.feasible);
-        QVERIFY(plan.stops.empty());
+    void bestOfEachStretch() {
+        const auto plan = BestPerStretchStrategy(40).plan(
+            {at("a", 5, 1.6), at("b", 30, 1.5), at("c", 50, 1.3), at("d", 70, 1.4),
+             at("e", 90, 1.45)}, 120);
+        QCOMPARE(ids(plan), QStringList({"b", "c", "e"}));
+        QCOMPARE(plan.best, size_t(1));
     }
-    void unreachable() {
-        QVERIFY(!GreedyRefuelStrategy().plan({at("a", 150, 1.0)}, 200, car).feasible);
-        QVERIFY(!GreedyRefuelStrategy().plan({}, 200, car).feasible);
+    void skipsStretchWithoutStations() {
+        const auto plan = BestPerStretchStrategy(40).plan({at("a", 10, 1.5), at("b", 110, 1.4)}, 120);
+        QCOMPARE(ids(plan), QStringList({"a", "b"}));
     }
-    void buysJustEnoughToReachCheaperStation() {
-        const auto plan = GreedyRefuelStrategy().plan(
-            {at("cara", 40, 2.0), at("media", 80, 1.5), at("barata", 200, 1.0)}, 300, car);
-        QCOMPARE(plan.stops.size(), size_t(2));
-        QCOMPARE(plan.stops[0].where.station.id, QString("media"));
-        QCOMPARE(plan.stops[0].litres, 10.0);
-        QCOMPARE(plan.stops[1].where.station.id, QString("barata"));
-        QCOMPARE(plan.stops[1].litres, 10.0);
-        QCOMPARE(plan.totalCost, 25.0);
+    void shortRouteAndRouteEnds() {
+        QCOMPARE(ids(BestPerStretchStrategy(40).plan({at("a", 0, 1.5), at("b", 10, 1.4)}, 10)),
+                 QStringList({"b"}));
+    }
+    void noStations() {
+        QVERIFY(BestPerStretchStrategy(40).plan({}, 200).stops.empty());
+        QVERIFY(BestPerStretchStrategy(40).plan({at("a", 0, 1.5)}, 0).stops.empty());
     }
     void detourCanOutweighLowerPrice() {
-        const auto plan = GreedyRefuelStrategy().plan(
-            {at("en ruta", 50, 1.50), at("desviada", 60, 1.49, 2.0)}, 120, car);
-        QCOMPARE(plan.stops.size(), size_t(1));
-        QCOMPARE(plan.stops[0].where.station.id, QString("en ruta"));
+        const BestPerStretchStrategy strategy(40);
+        QCOMPARE(ids(strategy.plan({at("en ruta", 10, 1.500), at("desviada", 20, 1.495, 2.0)}, 40)),
+                 QStringList({"en ruta"}));
+        QCOMPARE(ids(strategy.plan({at("en ruta", 10, 1.500), at("desviada", 20, 1.450, 2.0)}, 40)),
+                 QStringList({"desviada"}));
+    }
+    void hidesStationsAboveMostExpensiveStop() {
+        const std::vector<RouteStation> stations{at("a", 5, 1.6), at("b", 30, 1.5), at("c", 50, 1.3),
+                                                 at("d", 70, 1.4), at("e", 75, 1.5), at("f", 78, 1.51)};
+        const auto plan = BestPerStretchStrategy(40).plan(stations, 80);
+        QCOMPARE(ids(plan), QStringList({"b", "c"})); // límite: 1,5
+        QStringList shown;
+        for (const auto& s : StationFilter().upToStopsPrice(stations, plan)) shown << s.station.id;
+        QCOMPARE(shown, QStringList({"b", "c", "d", "e"}));
+        QVERIFY(StationFilter().upToStopsPrice({}, RefuelPlan{}).empty());
+    }
+    void skipsClosedStations() {
+        RouteStation closed = at("cerrada", 30, 1.1);
+        closed.station.horario = "L-V: 08:00-14:00";
+        QCOMPARE(ids(BestPerStretchStrategy(40).plan({closed, at("abierta", 35, 1.5)}, 40)),
+                 QStringList({"abierta"}));
     }
 };
 QTEST_GUILESS_MAIN(TestOptimizer)

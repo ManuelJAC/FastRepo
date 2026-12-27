@@ -61,3 +61,16 @@ std::vector<RouteStation> StationFilter::alongRoute(const std::vector<GasStation
               [](const RouteStation& a, const RouteStation& b) { return a.routeKm < b.routeKm; });
     return result;
 }
+
+//Funcion para limitar la lista de gasolineras a las que tienen un precio menor o igual al de las gasolineras recomendadas por el plan
+
+std::vector<RouteStation> StationFilter::upToStopsPrice(const std::vector<RouteStation>& stations,
+                                                        const RefuelPlan& plan) const {
+    double maxPrice = 0;
+    for (const auto& stop : plan.stops) maxPrice = std::max(maxPrice, stop.price);
+
+    std::vector<RouteStation> result;
+    for (const auto& s : stations)
+        if (s.price <= maxPrice) result.push_back(s);
+    return result;
+}
