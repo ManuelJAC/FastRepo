@@ -1,0 +1,59 @@
+/* Paleta: fondo #12141a, tarjeta #1b1e27, campo #252935, borde #363c4c,
+   texto #e6e8ee, texto secundario #9aa1b3, acento #2f6bde.
+   El mapa (map.html) y Theme.cpp usan los mismos colores. */
+QMainWindow, QStatusBar { background: #12141a; }
+QWidget { color: #e6e8ee; font-size: 14px; }
+
+QFrame#card { background: #1b1e27; border: 1px solid #282d3a; border-radius: 16px; }
+QFrame#card QLabel { color: #9aa1b3; font-size: 13px; }
+
+QLineEdit {
+  background: #252935; border: 1px solid #363c4c; border-radius: 10px;
+  padding: 0 12px; min-height: 38px;
+  selection-background-color: #2f6bde; selection-color: #ffffff;
+}
+QLineEdit { placeholder-text-color: #8a91a3; }
+QLineEdit:hover { border-color: #4b5368; }
+QLineEdit:focus { border-color: #5b8ff0; }
+
+QPushButton {
+  background: #2f6bde; color: #ffffff; border: 1px solid #2f6bde; border-radius: 10px;
+  min-height: 40px; font-weight: 600;
+}
+QPushButton:hover { background: #3a76e8; }
+QPushButton:pressed { background: #2559bd; }
+QPushButton:focus { border-color: #a9c5ff; }
+QPushButton:disabled { background: #252935; border-color: #252935; color: #8a91a3; }
+
+/* Selector de combustible */
+QFrame#segmented { background: #252935; border: 1px solid #363c4c; border-radius: 10px; }
+QFrame#segmented QPushButton {
+  background: transparent; border: 1px solid transparent; border-radius: 7px;
+  min-height: 32px; color: #b4bac9; font-size: 13px;
+}
+QFrame#segmented QPushButton:hover { background: #30364a; color: #ffffff; }
+QFrame#segmented QPushButton:checked { background: #2f6bde; color: #ffffff; }
+QFrame#segmented QPushButton:focus { border-color: #a9c5ff; }
+
+QTableWidget { background: transparent; border: none; outline: none; }
+QTableWidget::item { border-bottom: 1px solid #282d3a; padding: 0 6px; }
+QTableWidget::item:hover { background: #222632; }
+QTableWidget::item:selected { background: #26375c; color: #ffffff; }
+QHeaderView { background: transparent; border: none; }
+QHeaderView::section {
+  background: transparent; color: #9aa1b3; border: none;
+  border-bottom: 1px solid #363c4c; padding: 8px 6px; font-size: 13px;
+}
+
+QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
+QScrollBar:horizontal { background: transparent; height: 10px; margin: 2px; }
+QScrollBar::handle { background: #3c4356; border-radius: 3px; }
+QScrollBar::handle:hover { background: #566079; }
+QScrollBar::handle:vertical { min-height: 30px; }
+QScrollBar::handle:horizontal { min-width: 30px; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+
+QStatusBar { color: #9aa1b3; padding: 0 12px 6px 12px; }
+QStatusBar::item { border: none; }
+QToolTip { background: #252935; color: #e6e8ee; border: 1px solid #363c4c; padding: 4px; }

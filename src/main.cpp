@@ -4,6 +4,7 @@
 #include "services/NominatimGeocoder.h"
 #include "services/OsrmRouteProvider.h"
 #include "ui/MainWindow.h"
+#include "ui/Theme.h"
 #include <QApplication>
 #include <QDebug>
 #include <QSettings>
@@ -11,6 +12,7 @@
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
     QApplication::setApplicationName("RutaRepostaje");
+    applyDarkTheme(app);
 
     const QSettings config(":/app.ini", QSettings::IniFormat);
 

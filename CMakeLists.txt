@@ -25,6 +25,7 @@ add_executable(FastRepo
   src/main.cpp
   src/ui/MainWindow.cpp
   src/ui/MapView.cpp
+  src/ui/Theme.cpp
   resources/resources.qrc)
 target_link_libraries(FastRepo PRIVATE core Qt6::Widgets Qt6::WebEngineWidgets)
 
